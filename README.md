@@ -105,6 +105,36 @@ curl "http://127.0.0.1:8000/api/transactions?category=groceries"
 
 The API uses Pydantic models for validation and serialization and returns appropriate HTTP status codes, including 400, 404 and 422 for invalid requests.
 
+## Run with Docker
+
+Requirements: Git and Docker, running.
+
+Copy the example of the environment variables, and choose a password of your own
+in `.env` (letters and numbers only; this file is never committed):
+
+```bash
+cp .env.example .env
+```
+
+Start the API, PostgreSQL and the web page:
+
+```bash
+docker compose up --build
+```
+
+- Web page: http://localhost:8080
+- API: http://localhost:8000 (documentation at http://localhost:8000/docs)
+
+The database starts empty. With the application running, load the CSV file from
+another terminal, with your own password instead of `<password>` (this needs uv):
+
+```bash
+DATABASE_URL='postgresql://ledger:<password>@localhost:5432/ledger' uv run ledger import
+```
+
+Stop the application with `docker compose down`. The data stays in the volume
+`pgdata`.
+
 ## Project structure
 
 ```text
@@ -135,11 +165,11 @@ The application separates its data models, database operations, financial calcul
 
 ## Automated testing
 
-The project contains 17 automated tests using pytest:
+The project contains 20 automated tests using pytest:
 
 - 5 tests for financial calculations and reports.
 - 4 tests for database storage and validation.
-- 8 tests for REST API functionality and error handling.
+- 11 tests for REST API functionality, CORS and error handling.
 
 Database and API tests use an isolated in-memory SQLite database.
 
@@ -191,7 +221,8 @@ The workflow:
 - [x] REST API with FastAPI
 - [x] Automated testing
 - [x] Continuous integration
-- [ ] Web dashboard
+- [x] Web dashboard
+- [x] Docker Compose with PostgreSQL
 
 ## Technologies
 
