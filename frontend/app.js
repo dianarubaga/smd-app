@@ -32,9 +32,14 @@ async function errorMessage(response) {
     return status; // no JSON body, for example a 500 error
   }
   const body = await response.json();
-  // TODO 3: add the reason, which FastAPI puts in body.detail, after the status.
-  //         For a 400 or a 404, body.detail is a string. For a 422, it is a list
-  //         of problems, each with the field in loc and the message in msg.
+  if (typeof body.detail === "string") {
+    return `${status}: ${body.detail}`; // a 400 or a 404
+  }
+  if (Array.isArray(body.detail)) {
+    // a 422: one problem for each wrong field; loc is such as ["body", "amount"]
+    const problems = body.detail.map((p) => `${p.loc.at(-1)}: ${p.msg}`);
+    return `${status}: ${problems.join("; ")}`;
+  }
   return status;
 }
 
