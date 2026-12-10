@@ -48,8 +48,9 @@ async function loadAccounts() {
   const accounts = await callApi("/accounts");
   accountsList.replaceChildren(); // empty the list
   for (const account of accounts) {
-    // TODO 1: add to accountsList an item <li> with the name and the balance
-    //         of the account, such as "checking: 3349.10".
+    const item = document.createElement("li");
+    item.textContent = `${account.name}: ${account.balance}`;
+    accountsList.append(item);
   }
 }
 
